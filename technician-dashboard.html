@@ -19,14 +19,7 @@
 
 <!-- =========================================================
      PWA
-========================================================= -->
-
-<button
-    id="enableNotificationsButton"
-    type="button"
->
-    Enable Technician Notifications
-</button> 
+========================================================= --> 
     
 <link
     rel="manifest"
@@ -1683,7 +1676,89 @@ async function enableTechnicianNotifications() {
             );
         }
     });
-    
+    function showNotificationPromptOnce() {
+    const promptKey =
+        "worldOilNotificationPromptShown";
+
+    if (
+        localStorage.getItem(promptKey) === "true" ||
+        Notification.permission === "granted"
+    ) {
+        return;
+    }
+
+    const prompt =
+        document.createElement("div");
+
+    prompt.id =
+        "notificationPrompt";
+
+    prompt.innerHTML = `
+        <div style="
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            width: min(420px, 90%);
+            padding: 18px;
+            background: white;
+            border: 2px solid #1976d2;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.25);
+            text-align: center;
+        ">
+            <strong>Enable appointment notifications?</strong>
+
+            <p>
+                Receive an alert when a new customer appointment arrives.
+            </p>
+
+            <button id="allowNotificationsButton">
+                Allow Notifications
+            </button>
+
+            <button id="dismissNotificationsButton">
+                Not Now
+            </button>
+        </div>
+    `;
+
+    document.body.appendChild(prompt);
+
+    document
+        .getElementById("allowNotificationsButton")
+        .addEventListener("click", async () => {
+            try {
+                await enableTechnicianNotifications();
+
+                if (Notification.permission === "granted") {
+                    localStorage.setItem(
+                        promptKey,
+                        "true"
+                    );
+
+                    prompt.remove();
+                }
+            } catch (error) {
+                console.error(
+                    "Notification setup failed:",
+                    error
+                );
+            }
+        });
+
+    document
+        .getElementById("dismissNotificationsButton")
+        .addEventListener("click", () => {
+            localStorage.setItem(
+                promptKey,
+                "true"
+            );
+
+            prompt.remove();
+        });
+}
 
     const messaging =
         getMessaging(app);
