@@ -1790,50 +1790,7 @@ function showNotificationPromptOnce() {
         });
 }
 
-    const messaging =
-        getMessaging(app);
-
-    const registration =
-    await navigator.serviceWorker.register(
-        "/firebase-messaging-sw.js",
-        {
-            scope: "/"
-        }
-    );
-
-await navigator.serviceWorker.ready;
-
-    const token =
-        await getToken(
-            messaging,
-            {
-                vapidKey: FIREBASE_VAPID_KEY,
-                serviceWorkerRegistration: registration
-            }
-        );
-
-    if (!token) {
-        throw new Error("Firebase notification token was not created.");
-    }
-
-    await saveTechnicianFcmToken({
-        token: token
-    });
-
-    console.log("Firebase technician notifications enabled.");
-
-    onMessage(messaging, (payload) => {
-        new Notification(
-            payload.notification?.title ||
-                "New World Oil appointment",
-            {
-                body:
-                    payload.notification?.body ||
-                    "A new appointment was received."
-            }
-        );
-    });
-}
+    
  
 /* ========================================================= 
    TECHNICIAN SESSION 
