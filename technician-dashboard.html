@@ -1656,27 +1656,62 @@ async function enableTechnicianNotifications() {
 
     if (permission !== "granted") {
         console.warn("Notifications were not allowed.");
-        return;
+        return false;
     }
-    document
-    .getElementById("enableNotificationsButton")
-    .addEventListener("click", async () => {
-        try {
-            await enableTechnicianNotifications();
 
-            alert("Technician notifications enabled.");
-        } catch (error) {
-            console.error(
-                "Notification setup failed:",
-                error
-            );
+    const messaging =
+        getMessaging(app);
 
-            alert(
-                "Notifications could not be enabled. Check your browser permissions."
-            );
-        }
+    const registration =
+        await navigator.serviceWorker.register(
+            "/firebase-messaging-sw.js",
+            {
+                scope: "/"
+            }
+        );
+
+    await navigator.serviceWorker.ready;
+
+    const token =
+        await getToken(
+            messaging,
+            {
+                vapidKey: FIREBASE_VAPID_KEY,
+                serviceWorkerRegistration: registration
+            }
+        );
+
+    if (!token) {
+        throw new Error(
+            "Firebase notification token was not created."
+        );
+    }
+
+    await saveTechnicianFcmToken({
+        token: token
     });
-    function showNotificationPromptOnce() {
+
+    console.log(
+        "Firebase technician notifications enabled."
+    );
+
+    onMessage(messaging, (payload) => {
+        new Notification(
+            payload.notification?.title ||
+                "New World Oil appointment",
+            {
+                body:
+                    payload.notification?.body ||
+                    "A new appointment was received."
+            }
+        );
+    });
+
+    return true;
+}
+
+
+function showNotificationPromptOnce() {
     const promptKey =
         "worldOilNotificationPromptShown";
 
@@ -1689,9 +1724,6 @@ async function enableTechnicianNotifications() {
 
     const prompt =
         document.createElement("div");
-
-    prompt.id =
-        "notificationPrompt";
 
     prompt.innerHTML = `
         <div style="
@@ -1709,10 +1741,7 @@ async function enableTechnicianNotifications() {
             text-align: center;
         ">
             <strong>Enable appointment notifications?</strong>
-
-            <p>
-                Receive an alert when a new customer appointment arrives.
-            </p>
+            <p>Receive alerts when new appointments arrive.</p>
 
             <button id="allowNotificationsButton">
                 Allow Notifications
@@ -1730,9 +1759,10 @@ async function enableTechnicianNotifications() {
         .getElementById("allowNotificationsButton")
         .addEventListener("click", async () => {
             try {
-                await enableTechnicianNotifications();
+                const enabled =
+                    await enableTechnicianNotifications();
 
-                if (Notification.permission === "granted") {
+                if (enabled) {
                     localStorage.setItem(
                         promptKey,
                         "true"
@@ -4227,9 +4257,10 @@ onAuthStateChanged(
                 "Starting secure technician session..."; 
  
  
-            await startTechnicianSession( 
-                user 
-            );  
+           await startTechnicianSession(
+                    user
+                );                  
+            showNotificationPromptOnce();
  
         } catch (error) { 
  
