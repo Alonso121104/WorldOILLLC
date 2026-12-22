@@ -21,6 +21,13 @@
      PWA
 ========================================================= -->
 
+<button
+    id="enableNotificationsButton"
+    type="button"
+>
+    Enable Technician Notifications
+</button> 
+    
 <link
     rel="manifest"
     href="./manifest.webmanifest"
@@ -1658,6 +1665,25 @@ async function enableTechnicianNotifications() {
         console.warn("Notifications were not allowed.");
         return;
     }
+    document
+    .getElementById("enableNotificationsButton")
+    .addEventListener("click", async () => {
+        try {
+            await enableTechnicianNotifications();
+
+            alert("Technician notifications enabled.");
+        } catch (error) {
+            console.error(
+                "Notification setup failed:",
+                error
+            );
+
+            alert(
+                "Notifications could not be enabled. Check your browser permissions."
+            );
+        }
+    });
+    
 
     const messaging =
         getMessaging(app);
@@ -4128,9 +4154,7 @@ onAuthStateChanged(
  
             await startTechnicianSession( 
                 user 
-            ); 
-            await enableTechnicianNotifications();
- 
+            );  
  
         } catch (error) { 
  
