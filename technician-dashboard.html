@@ -1651,16 +1651,9 @@ async function enableTechnicianNotifications() {
         alert(
             "This browser does not support notifications. Use Chrome on Android or Safari from the iPhone Home Screen."
         );
-
         return false;
     }
 
-    const permission =
-        await Notification.requestPermission();
-
-    // keep the rest of your existing code below
-    
-async function enableTechnicianNotifications() {
     const permission =
         await Notification.requestPermission();
 
@@ -1720,14 +1713,12 @@ async function enableTechnicianNotifications() {
     return true;
 }
 
-    function showNotificationPromptOnce() {
+
+function showNotificationPromptOnce() {
     if (typeof Notification === "undefined") {
         return;
     }
 
-    // keep the rest of your existing code below
-
-function showNotificationPromptOnce() {
     const promptKey =
         "worldOilNotificationPromptShown";
 
@@ -1806,8 +1797,7 @@ function showNotificationPromptOnce() {
         });
 }
 
-    
- 
+
 /* ========================================================= 
    TECHNICIAN SESSION 
 ========================================================= */ 
